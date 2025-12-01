@@ -1,0 +1,49 @@
+# -----------------------------
+# ENVIRONMENT & SECRETS
+# -----------------------------
+.env
+*.env
+
+# -----------------------------
+# PYTHON CACHE / BYTECODE
+# -----------------------------
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.pyd
+*.pdb
+*.egg-info/
+*.egg
+*.log
+
+# -----------------------------
+# VIRTUAL ENVIRONMENTS
+# -----------------------------
+venv/
+env/
+.venv/
+
+# -----------------------------
+# FLASK / TEMPS / UPLOADS
+# -----------------------------
+uploads/
+instance/
+generated/
+tmp/
+.temp/
+
+# -----------------------------
+# OS / EDITOR FILES
+# -----------------------------
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# -----------------------------
+# RENDER SPECIFIC
+# -----------------------------
+# Nothing needed here — Render reads your repo as-is

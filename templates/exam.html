@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ASTRx CBT Exam</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --primary: #0b57d0;
+    --primary-container: #e8f0fe;
+    --on-primary: #ffffff;
+    --surface: #f5f5f5;
+    --surface-card: #ffffff;
+    --outline: #d0d7e2;
+    --correct: #1e8e3e;
+    --incorrect: #d93025;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: 'Roboto', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--surface);
+    color: #202124;
+}
+
+/* Top app bar */
+.app-bar {
+    background: var(--primary);
+    color: var(--on-primary);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 32px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}
+
+.app-bar-title {
+    font-size: 20px;
+    font-weight: 500;
+}
+
+.app-bar-timer {
+    font-size: 18px;
+    font-weight: 500;
+}
+
+/* Layout */
+.main-layout {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    height: calc(100vh - 56px);
+}
+
+/* Sidebar */
+.sidebar {
+    border-right: 1px solid var(--outline);
+    background: #fafbff;
+    padding: 16px 12px;
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar-header {
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 12px;
+    color: #5f6368;
+}
+
+.question-list {
+    flex: 1;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.q-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    border: 1px solid var(--outline);
+    margin: 4px;
+    font-size: 14px;
+    cursor: pointer;
+    background: #ffffff;
+    transition: all 0.15s ease;
+}
+
+.q-chip.current {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 1px var(--primary-container);
+}
+
+.q-chip.answered {
+    background: var(--primary-container);
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+/* Legend */
+.legend {
+    margin-top: 12px;
+    font-size: 12px;
+    color: #5f6368;
+}
+
+.legend-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 4px;
+}
+.legend-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 999px;
+    margin-right: 6px;
+    border: 1px solid var(--outline);
+}
+.legend-dot.answered {
+    background: var(--primary-container);
+    border-color: var(--primary);
+}
+
+/* Main panel */
+.main-panel {
+    padding: 24px 32px;
+    overflow-y: auto;
+}
+
+.card {
+    background: var(--surface-card);
+    border-radius: 18px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.12);
+    padding: 24px 24px 18px;
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.card-header-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 16px;
+}
+
+.card-title {
+    font-size: 18px;
+    font-weight: 500;
+}
+
+.card-sub {
+    font-size: 13px;
+    color: #5f6368;
+}
+
+.question-text {
+    font-size: 18px;
+    line-height: 1.5;
+    margin-bottom: 18px;
+}
+
+/* Options (Material buttons) */
+.option {
+    border-radius: 999px;
+    border: 1px solid var(--outline);
+    padding: 12px 18px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    background: #ffffff;
+    transition: all 0.15s ease;
+    font-size: 16px;
+}
+
+.option:hover {
+    background: #f3f6fc;
+}
+
+.option-label {
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    border: 1px solid var(--outline);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 10px;
+    font-weight: 500;
+    font-size: 14px;
+}
+
+.option-text {
+    flex: 1;
+}
+
+/* selected state */
+.option.selected {
+    border-color: var(--primary);
+    background: var(--primary-container);
+}
+.option.selected .option-label {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--on-primary);
+}
+
+/* bottom controls */
+.card-footer {
+    margin-top: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+.btn {
+    border-radius: 999px;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+    padding: 9px 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn-tonal {
+    background: var(--primary-container);
+    color: var(--primary);
+}
+.btn-tonal:hover {
+    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+}
+.btn-filled {
+    background: var(--primary);
+    color: var(--on-primary);
+}
+.btn-filled:hover {
+    box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+}
+.btn-text {
+    background: transparent;
+    color: #5f6368;
+}
+
+.score-banner {
+    margin-top: 12px;
+    font-size: 14px;
+    color: #1e8e3e;
+}
+
+/* mobile tweak */
+@media (max-width: 900px) {
+    .main-layout {
+        grid-template-columns: 1fr;
+    }
+    .sidebar {
+        display: none;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="app-bar">
+    <div class="app-bar-title">ASTRx Computer-Based Test</div>
+    <div class="app-bar-timer" id="timerDisplay">01:30:00</div>
+</div>
+
+<div class="main-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">Questions</div>
+        <div id="questionList" class="question-list"></div>
+
+        <div class="legend">
+            <div class="legend-row">
+                <div class="legend-dot"></div> Not answered
+            </div>
+            <div class="legend-row">
+                <div class="legend-dot answered"></div> Answered
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main-panel">
+        <div class="card">
+            <div class="card-header-line">
+                <div>
+                    <div id="cardTitle" class="card-title">Loading...</div>
+                    <div id="cardSub" class="card-sub"></div>
+                </div>
+            </div>
+
+            <div id="questionText" class="question-text"></div>
+
+            <div id="optionsContainer"></div>
+
+            <div class="card-footer">
+                <div class="nav-buttons">
+                    <button class="btn btn-text" id="prevBtn">&larr; Previous</button>
+                    <button class="btn btn-text" id="nextBtn">Next &rarr;</button>
+                </div>
+                <button class="btn btn-filled" id="finishBtn">Finish & View Score</button>
+            </div>
+
+            <div id="scoreBanner" class="score-banner" style="display:none;"></div>
+        </div>
+    </main>
+</div>
+
+<script>
+let questions = [];
+let currentIndex = 0;
+let userAnswers = [];  // stores index of selected option per question (or null)
+let timeRemaining = 90 * 60; // 90 minutes
+
+const file_id = new URLSearchParams(window.location.search).get("file_id");
+
+async function init() {
+    const res = await fetch(`/questions?file_id=${file_id}`);
+    questions = await res.json();
+
+    userAnswers = new Array(questions.length).fill(null);
+
+    renderSidebar();
+    if (questions.length) {
+        showQuestion(0);
+    } else {
+        document.getElementById("questionText").textContent =
+            "⚠ No questions detected in file.";
+        document.getElementById("cardTitle").textContent = "No Questions";
+    }
+    startTimer();
+}
+
+// ---- Timer ----
+function startTimer() {
+    updateTimerDisplay();
+    setInterval(() => {
+        if (timeRemaining > 0) {
+            timeRemaining--;
+            updateTimerDisplay();
+        }
+    }, 1000);
+}
+
+function updateTimerDisplay() {
+    const h = String(Math.floor(timeRemaining / 3600)).padStart(2, "0");
+    const m = String(Math.floor((timeRemaining % 3600) / 60)).padStart(2, "0");
+    const s = String(timeRemaining % 60).padStart(2, "0");
+    document.getElementById("timerDisplay").textContent = `${h}:${m}:${s}`;
+}
+
+// ---- Sidebar ----
+function renderSidebar() {
+    const container = document.getElementById("questionList");
+    container.innerHTML = "";
+
+    questions.forEach((_, i) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "q-chip";
+        chip.textContent = i + 1;
+        chip.onclick = () => showQuestion(i);
+
+        if (i === currentIndex) chip.classList.add("current");
+        if (userAnswers[i] !== null) chip.classList.add("answered");
+
+        container.appendChild(chip);
+    });
+}
+
+// ---- Show question ----
+function showQuestion(index) {
+    currentIndex = index;
+
+    const q = questions[index];
+    if (!q) return;
+
+    // Title & question text
+    document.getElementById("cardTitle").textContent =
+        `Question ${index + 1} of ${questions.length}`;
+    document.getElementById("cardSub").textContent = q.answer
+        ? "Select the best answer."
+        : "Select the best answer.";
+
+    document.getElementById("questionText").textContent = q.question;
+
+    // Options
+    const optionsContainer = document.getElementById("optionsContainer");
+    optionsContainer.innerHTML = "";
+
+    const selectedIdx = userAnswers[index];
+    const labels = ["A", "B", "C", "D", "E", "F"];
+
+    q.options.forEach((opt, optIndex) => {
+        const optDiv = document.createElement("div");
+        optDiv.className = "option";
+        if (selectedIdx === optIndex) optDiv.classList.add("selected");
+
+        optDiv.onclick = () => {
+            userAnswers[index] = optIndex;
+            showQuestion(index);
+            renderSidebar();
+        };
+
+        const labelSpan = document.createElement("div");
+        labelSpan.className = "option-label";
+        labelSpan.textContent = labels[optIndex] || "?";
+
+        const textSpan = document.createElement("div");
+        textSpan.className = "option-text";
+        textSpan.textContent = opt;
+
+        optDiv.appendChild(labelSpan);
+        optDiv.appendChild(textSpan);
+        optionsContainer.appendChild(optDiv);
+    });
+
+    // Enable/disable nav buttons
+    document.getElementById("prevBtn").disabled = index === 0;
+    document.getElementById("nextBtn").disabled = index === questions.length - 1;
+
+    renderSidebar();
+}
+
+// ---- Navigation ----
+document.getElementById("prevBtn").onclick = () => {
+    if (currentIndex > 0) showQuestion(currentIndex - 1);
+};
+document.getElementById("nextBtn").onclick = () => {
+    if (currentIndex < questions.length - 1) showQuestion(currentIndex + 1);
+};
+
+// ---- Finish / Score ----
+document.getElementById("finishBtn").onclick = () => {
+    if (!questions.length) return;
+
+    let correct = 0;
+    let answered = 0;
+
+    questions.forEach((q, i) => {
+        const userIdx = userAnswers[i];
+        if (userIdx !== null) {
+            answered++;
+            const ansLetter = (q.answer || "").trim().charAt(0).toLowerCase();
+            const correctIdx = q.options.findIndex(o =>
+                o.trim().toLowerCase().startsWith(ansLetter + ".")
+            );
+            if (correctIdx !== -1 && correctIdx === userIdx) {
+                correct++;
+            }
+        }
+    });
+
+    const scorePercent = Math.round((correct / questions.length) * 100);
+    const banner = document.getElementById("scoreBanner");
+    banner.style.display = "block";
+    banner.textContent =
+        `You answered ${answered} of ${questions.length} questions. `
+        + `Score: ${correct}/${questions.length} (${scorePercent}%).`;
+};
+
+init();
+</script>
+
+</body>
+</html>
